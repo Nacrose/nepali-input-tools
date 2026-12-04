@@ -2,7 +2,7 @@
 Type=Application
 Name=Nepali Phonetic
 Comment=Try Roman-to-Nepali typing and edit personal shortcuts
-Exec=/usr/bin/python3 /usr/lib/nepali-input/preview.py --guide
+Exec=/usr/bin/python3 /usr/lib/nepali-input/preview.py
 Icon=nepali-phonetic
 Terminal=false
 Categories=Utility;Accessibility;

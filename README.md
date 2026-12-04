@@ -33,7 +33,7 @@ sh linux/build-deb.sh
 Install the generated package using its path. For example, on amd64:
 
 ```sh
-sudo apt install ./target/nepali-phonetic_0.1.7_amd64.deb
+sudo apt install ./target/nepali-phonetic_0.1.8_amd64.deb
 ```
 
 Sign out and back in, then open GNOME **Settings → Keyboard → Input Sources**, add **Nepali Phonetic** under Nepali, and switch to it. Other IBus desktops can add it through `ibus-setup`. Open the installed preview with `/usr/lib/nepali-input/preview.py`.
@@ -138,3 +138,11 @@ The forward mapping and reshaping rules are adapted from [legacy-fonts-to-unicod
 ## Native macOS and Windows development
 
 See [native system-wide input methods](native/README.md) for development builds, installation for testing, and release signing requirements.
+
+## Find or build a character
+
+Open **Nepali Phonetic** to see the start screen. Its three actions open a working example for the typing pad, the character chart, or Preeti conversion. An example leaves existing typing and Preeti text intact.
+
+In **Characters → Character chart**, select a vowel, consonant, vowel sign, mark, or conjunct to see its name, a verified Roman sequence when available, and a **Copy** button. For combining marks, the guide shows how the mark works with **क** and copies the mark itself.
+
+In **Characters → Build a character**, choose a consonant, optionally join another consonant with a halant, and add a vowel sign or ending mark. **Try ङ् + ग** builds **ङ्ग** and shows **ngga**. Forms without a verified Roman sequence can still be copied as Unicode.

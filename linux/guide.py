@@ -75,19 +75,24 @@ def inspect(composer, spelling):
     return [prefix + word for word in composer.candidates] if composer.candidates else [prefix]
 
 
-def typing_recipe(composer, nepali):
+def typing_recipe(composer, nepali, suggested_spelling=""):
     parts = composer.reverse_keys(nepali)
-    if not parts:
-        return None
-    spelling = "".join(keys for keys, _ in parts)
-    options = inspect(composer, spelling)
-    if nepali not in options:
-        return None
-    roman_parts = " + ".join(keys for keys, _ in parts)
-    letters = " + ".join(letter for _, letter in parts)
-    candidate = options.index(nepali) + 1
-    action = "Press Space" if candidate == 1 else f"Choose {candidate}"
-    return spelling, f"{spelling} → {nepali}   ·   {action}\n{roman_parts} → {letters}"
+    derived = "".join(keys for keys, _ in parts)
+    for spelling in dict.fromkeys((suggested_spelling, derived)):
+        if not spelling:
+            continue
+        options = inspect(composer, spelling)
+        if nepali not in options:
+            continue
+        candidate = options.index(nepali) + 1
+        action = "Press Space" if candidate == 1 else f"Choose {candidate}"
+        description = f"{spelling} → {nepali}   ·   {action}"
+        if spelling == derived and len(parts) > 1:
+            roman_parts = " + ".join(keys for keys, _ in parts)
+            letters = " + ".join(letter for _, letter in parts)
+            description += f"\n{roman_parts} → {letters}"
+        return spelling, description
+    return None
 
 
 class Guide:

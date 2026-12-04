@@ -8,8 +8,9 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import GLib, Gtk
 
+from characters import Characters
 from core import Core, default_icon, default_library
-from guide import Guide, ShortcutSettings
+from guide import Guide, ShortcutSettings, box, inspect, label
 from preeti_tab import PreetiTab
 
 
@@ -24,6 +25,28 @@ def editor():
     view.get_style_context().add_provider(css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
     view.set_input_purpose(Gtk.InputPurpose.FREE_FORM)
     return view
+
+
+def start_page(type_example, character_example, preeti_example):
+    page = box()
+    for title, example, action in [
+        ("Type Nepali", "mero naam → मेरो नाम", type_example),
+        ("Find a character", "ङ्ग → ngga", character_example),
+        ("Paste Preeti", "df]/Ë → मोरङ्ग", preeti_example),
+    ]:
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
+        content.set_border_width(9)
+        title_label = label(title)
+        title_label.get_style_context().add_class("title")
+        content.pack_start(title_label, False, False, 0)
+        content.pack_start(label(example), False, False, 0)
+        action_button = Gtk.Button()
+        action_button.set_hexpand(True)
+        action_button.add(content)
+        action_button.get_accessible().set_name(title)
+        action_button.connect("clicked", lambda _, callback=action: callback())
+        page.pack_start(action_button, False, False, 0)
+    return page
 
 
 def main():
@@ -54,10 +77,33 @@ def main():
     layout.pack_start(scroll, True, True, 0)
     notebook = Gtk.Notebook()
     guide = Guide(core)
+    characters = Characters(core)
     shortcuts = ShortcutSettings(core, guide)
     preeti = PreetiTab(core)
+
+    def type_example():
+        notebook.set_current_page(notebook.page_num(layout))
+        values = [inspect(guide.composer, word)[0] for word in ("mero", "naam")]
+        if not view.get_buffer().get_char_count():
+            view.get_buffer().set_text(" ".join(values))
+        view.grab_focus()
+
+    def character_example():
+        notebook.set_current_page(notebook.page_num(characters.widget))
+        characters.show_example()
+
+    def preeti_example():
+        notebook.set_current_page(notebook.page_num(preeti.widget))
+        if not preeti.source_buffer.get_char_count():
+            preeti.source_buffer.set_text("df]/Ë")
+            preeti.convert_text()
+        preeti.source.grab_focus()
+
+    home = start_page(type_example, character_example, preeti_example)
     for page, title in [
+        (home, "Start"),
         (layout, "Typing pad"),
+        (characters.widget, "Characters"),
         (guide.widget, "Typing guide"),
         (preeti.widget, "Paste Preeti"),
         (shortcuts.widget, "Shortcuts"),
@@ -67,14 +113,15 @@ def main():
     window.connect("destroy", Gtk.main_quit)
     window.show_all()
     if args.guide:
-        notebook.set_current_page(1)
+        notebook.set_current_page(notebook.page_num(guide.widget))
         guide.search.grab_focus()
     else:
-        view.grab_focus()
+        notebook.set_current_page(notebook.page_num(home))
     try:
         Gtk.main()
     finally:
         guide.composer.close()
+        characters.composer.close()
         preeti.composer.close()
         core.close()
 

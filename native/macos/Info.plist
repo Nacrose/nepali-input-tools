@@ -11,7 +11,7 @@
     <key>CFBundleIconFile</key><string>nepali-phonetic.icns</string>
     <key>tsInputMethodIconFileKey</key><string>nepali-phonetic.icns</string>
     <key>CFBundleVersion</key><string>1</string>
-    <key>CFBundleShortVersionString</key><string>0.1.7</string>
+    <key>CFBundleShortVersionString</key><string>0.1.8</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>LSBackgroundOnly</key><true/>
     <key>InputMethodConnectionName</key><string>io.github.nacrose.nepali-phonetic.Connection</string>

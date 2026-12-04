@@ -36,15 +36,45 @@ def check_gtk_guide():
 
     sys.path.insert(0, str(ROOT / "linux"))
     from core import Core, default_library
+    from characters import Characters
     from guide import Guide, ShortcutSettings
     from preeti_tab import PreetiTab
+    from preview import start_page
 
     assert Gtk.init_check()[0], "The GTK test needs a display"
     core = Core(default_library(), None)
     guide = Guide(core)
     settings = ShortcutSettings(core, guide)
     preeti = PreetiTab(core)
+    characters = Characters(core)
     try:
+        actions = []
+        start = start_page(*[lambda index=index: actions.append(index) for index in range(3)])
+        for button in start.get_children():
+            button.clicked()
+        assert actions == [0, 1, 2]
+        characters.show_example()
+        assert characters.chart.result.value == "ङ्ग"
+        assert "ngga → ङ्ग" in characters.chart.result.keys.get_text()
+        characters.chart.tiles["ि"][0].clicked()
+        assert "ki → कि" in characters.chart.result.keys.get_text()
+        with patch.object(Gtk.Clipboard, "get") as clipboard:
+            characters.chart.result.copy.clicked()
+            clipboard.return_value.set_text.assert_called_once_with("ि", -1)
+        characters.chart.tiles["ज्ञ"][0].clicked()
+        assert "gya → ज्ञ" in characters.chart.result.keys.get_text()
+        builder = characters.builder
+        builder.run_example()
+        assert builder.result.value == "ङ्ग"
+        assert "ngga → ङ्ग" in builder.result.keys.get_text()
+        builder.vowel.set_active_id("ि")
+        assert builder.result.value == "ङ्गि"
+        builder.ending.set_active_id("ँ")
+        assert builder.result.value == "ङ्गिँ"
+        builder.ending.set_active_id("्")
+        assert builder.result.value == "ङ्ग्" and not builder.vowel.get_sensitive()
+        builder.ending.set_active_id("none")
+        assert builder.result.value == "ङ्गि" and builder.vowel.get_sensitive()
         guide.search.set_text("ख")
         guide.filter.refilter()
         assert any(row[0] == "kha" and row[1] == "ख" for row in guide.filter)
@@ -75,6 +105,7 @@ def check_gtk_guide():
         preeti.source_buffer.set_text("")
         assert not preeti.copy.get_sensitive()
     finally:
+        characters.composer.close()
         preeti.composer.close()
         guide.composer.close()
         core.close()
