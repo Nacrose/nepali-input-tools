@@ -33,7 +33,7 @@ sh linux/build-deb.sh
 Install the generated package using its path. For example, on amd64:
 
 ```sh
-sudo apt install ./target/nepali-phonetic_0.1.8_amd64.deb
+sudo apt install ./target/nepali-phonetic_0.1.9_amd64.deb
 ```
 
 Sign out and back in, then open GNOME **Settings → Keyboard → Input Sources**, add **Nepali Phonetic** under Nepali, and switch to it. Other IBus desktops can add it through `ibus-setup`. Open the installed preview with `/usr/lib/nepali-input/preview.py`.
@@ -127,13 +127,15 @@ To edit an existing mapping, select it in the list and save a replacement. **Rem
 
 ## Paste Preeti
 
-Open the **Paste Preeti** tab in the GTK preview. Paste the plain text copied from a Preeti document into **Preeti source**, then choose **Convert Preeti**. The output is Unicode Devanagari rendered in Kalimati. Click a letter, click a conjunct, or select a word to see its Roman key sequence where the typing engine can verify one. **Copy Unicode** copies the entire converted text.
+Open the **Preeti converter** tab and select **Preeti → Unicode**. Paste the plain text copied from a Preeti document into **Preeti source**, then choose **Convert to Unicode**. The output is Unicode Devanagari rendered in Kalimati. Click a letter, click a conjunct, or select a word to see its Roman key sequence where the typing engine can verify one. **Copy Unicode** copies the entire converted text.
 
 For example, the legacy text `df]/Ë` converts to **मोरङ्ग**. Click **ङ्ग** in the output to see `ngga` and its breakdown `ng + ga` → `ङ् + ग`.
 
 Conversion runs offline. Paste only the Preeti portions of mixed-language documents because plain-text paste loses font information and Preeti shares codes with English letters. Existing Unicode Nepali runs are preserved. Use selectable text from the source document.
 
-The forward mapping and reshaping rules are adapted from [legacy-fonts-to-unicode at 38597be](https://github.com/osamamumtaz01/legacy-fonts-to-unicode/blob/38597beabe78f9ac4f36a66073eae3194014521f/src/preeti.ts), based on preeti2unicode. The included `licenses/preeti-converter-MIT.txt` contains the upstream license and attribution.
+For **Unicode → Preeti**, paste Unicode Nepali and choose **Convert to Preeti**. Click **Copy Preeti**, paste as plain text into the destination app, and apply the Preeti font. If the font is installed, the preview shows its glyphs. Otherwise, it shows the encoded characters. Unsupported Unicode characters are preserved and reported so you can review the copy.
+
+The mappings and reshaping rules are adapted from [legacy-fonts-to-unicode at 38597be](https://github.com/osamamumtaz01/legacy-fonts-to-unicode/blob/38597beabe78f9ac4f36a66073eae3194014521f/src/preeti.ts), based on preeti2unicode and unicode-to-preeti. The upstream notices are in `licenses/preeti-converter-MIT.txt` and `licenses/preeti-reverse-ISC.txt`.
 
 ## Native macOS and Windows development
 

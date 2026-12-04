@@ -94,6 +94,7 @@ def main():
 
     def preeti_example():
         notebook.set_current_page(notebook.page_num(preeti.widget))
+        preeti.direction.set_active_id("to-unicode")
         if not preeti.source_buffer.get_char_count():
             preeti.source_buffer.set_text("df]/Ë")
             preeti.convert_text()
@@ -105,7 +106,7 @@ def main():
         (layout, "Typing pad"),
         (characters.widget, "Characters"),
         (guide.widget, "Typing guide"),
-        (preeti.widget, "Paste Preeti"),
+        (preeti.widget, "Preeti converter"),
         (shortcuts.widget, "Shortcuts"),
     ]:
         notebook.append_page(page, Gtk.Label(label=title))

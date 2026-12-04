@@ -1,8 +1,8 @@
-"""Offline Preeti-to-Unicode conversion for pasted plain text.
+"""Offline conversion between Preeti and Unicode for pasted plain text.
 
-Forward mapping and reordering adapted from legacy-fonts-to-unicode
-38597beabe78f9ac4f36a66073eae3194014521f, based on preeti2unicode.
-See licenses/preeti-converter-MIT.txt for copyright and license.
+Mapping and reordering adapted from legacy-fonts-to-unicode
+38597beabe78f9ac4f36a66073eae3194014521f, based on preeti2unicode and
+unicode-to-preeti. See the MIT and ISC notices in licenses/.
 """
 import re
 import unicodedata
@@ -188,3 +188,227 @@ def to_unicode(source):
     """Convert legacy runs while preserving whitespace and existing Unicode Nepali."""
     runs = DEVANAGARI.split(source.replace("\r\n", "\n").replace("\r", "\n"))
     return "".join(run if index % 2 else _convert_run(run) for index, run in enumerate(runs))
+
+
+# The inverse has its own mappings because some Unicode letters need two keys.
+INVERSE_CONSONANTS = {
+    'क': 's',
+    'ख': 'v',
+    'ग': 'u',
+    'घ': '3',
+    'ङ': 'ª',
+    'च': 'r',
+    'छ': '5',
+    'ज': 'h',
+    'झ': '´',
+    'ञ': '`',
+    'ट': '6',
+    'ठ': '7',
+    'ड': '8',
+    'ढ': '9',
+    'ण': '0f',
+    'त': 't',
+    'थ': 'y',
+    'द': 'b',
+    'ध': 'w',
+    'न': 'g',
+    'प': 'k',
+    'फ': 'km',
+    'ब': 'a',
+    'भ': 'e',
+    'म': 'd',
+    'य': 'o',
+    'र': '/',
+    'ल': 'n',
+    'व': 'j',
+    'श': 'z',
+    'ष': 'if',
+    'स': ';',
+    'ह': 'x',
+}
+INVERSE = {
+    **INVERSE_CONSONANTS,
+    'अ': 'c',
+    'आ': 'cf',
+    'इ': 'O',
+    'ई': 'O{',
+    'उ': 'p',
+    'ऊ': 'pm',
+    'ऋ': 'C',
+    'ए': 'P',
+    'ऐ': 'P]',
+    'ओ': 'cf]',
+    'औ': 'cf}',
+    'ऑ': 'cf‘',
+    'ॐ': 'ç',
+    'क्': 'S',
+    'ख्': 'V',
+    'ग्': 'U',
+    'घ्': '£',
+    'च्': 'R',
+    'ज्': 'H',
+    'झ्': '‰',
+    'ञ्': '~',
+    'ण्': '0',
+    'त्': 'T',
+    'थ्': 'Y',
+    'ध्': 'W',
+    'न्': 'G',
+    'प्': 'K',
+    'फ्': 'ˆ',
+    'ब्': 'A',
+    'भ्': 'E',
+    'म्': 'D',
+    'ल्': 'N',
+    'व्': 'J',
+    'श्': 'Z',
+    'ष्': 'i',
+    'स्': ':',
+    'ह्': 'X',
+    'क्ष': 'If',
+    'क्ष्': 'I',
+    'त्र': 'q',
+    'ज्ञ': '1',
+    'ज्ञ्': '¡',
+    'श्र': '>',
+    'द्द': '2',
+    'द्ध': '4',
+    'द्य': 'B',
+    'द्व': 'å',
+    'द्म': 'ß',
+    'द्घ': '¢',
+    'द्र': '›',
+    'ध्र': '„',
+    'ट्ट': '§',
+    'ट्ठ': 'Ý',
+    'ड्ड': '•',
+    'ठ्ठ': '¶',
+    'त्त': 'Q',
+    'क्त': 'Qm',
+    'क्र': 'qm',
+    'फ्र': 'k|m',
+    'न्न': 'Ì',
+    'ङ्क': 'Í',
+    'ङ्ख': 'Î',
+    'ङ्ग': 'Ë',
+    'ङ्घ': '‹',
+    'हृ': 'Å',
+    'रु': '?',
+    'रू': '¿',
+    'ट्र': '6«',
+    'ठ्र': '7«',
+    'ड्र': '8«',
+    'ढ्र': '9«',
+    '्र': '|',
+    '्य': 'Ø',
+    'ा': 'f',
+    'ी': 'L',
+    'ु': "'",
+    'ू': '"',
+    'ृ': '[',
+    'े': ']',
+    'ै': '}',
+    'ो': 'f]',
+    'ौ': 'f}',
+    'ॉ': 'f‘',
+    'ॅ': '‘',
+    'ं': '+',
+    'ँ': 'F',
+    'ः': 'M',
+    '्': '\\',
+    '़': 'Þ',
+    'ऽ': '˜',
+    '०': ')',
+    '१': '!',
+    '२': '@',
+    '३': '#',
+    '४': '$',
+    '५': '%',
+    '६': '^',
+    '७': '&',
+    '८': '*',
+    '९': '(',
+    '0': ')',
+    '1': '!',
+    '2': '@',
+    '3': '#',
+    '4': '$',
+    '5': '%',
+    '6': '^',
+    '7': '&',
+    '8': '*',
+    '9': '(',
+    '।': '.',
+    '॥': '..',
+    '.': '=',
+    ',': ',',
+    '?': '<',
+    '/': '÷',
+    '(': '-',
+    ')': '_',
+    ';': 'Ù',
+    ':': 'M',
+    '!': 'Û',
+    '%': 'Ü',
+    '=': 'Ö',
+    '+': '±',
+    '‘': '…',
+    '’': 'Ú',
+    '“': 'æ',
+    '”': 'Æ',
+    "'": 'Ú',
+    '"': 'Æ',
+    '-': '–',
+}
+ROUND_CONSONANTS = "टठडढछ"
+for letter, keys in INVERSE_CONSONANTS.items():
+    INVERSE.setdefault(letter + "्र", keys + ("«" if letter in ROUND_CONSONANTS else "|"))
+INVERSE["र्\u200d"] = "¥"
+INVERSE_KEY_LENGTH = max(map(len, INVERSE))
+EYELASH_RA = "र्\u200d"
+SYLLABLE = re.compile(rf"{EYELASH_RA}|(र्(?={CONSONANT}))?({CLUSTER})({MARKS}*)")
+
+
+def _encode(text):
+    """Match complete ligatures first, then single letters and signs."""
+    result = []
+    position = 0
+    while position < len(text):
+        for length in range(min(INVERSE_KEY_LENGTH, len(text) - position), 0, -1):
+            keys = INVERSE.get(text[position:position + length])
+            if keys is not None:
+                result.append(keys)
+                position += length
+                break
+        else:
+            result.append(text[position])
+            position += 1
+    return "".join(result)
+
+
+def from_unicode(source):
+    """Encode supported Unicode Nepali as Preeti text for a legacy document."""
+    source = unicodedata.normalize("NFC", source.replace("\r\n", "\n").replace("\r", "\n"))
+    converted = []
+    end = 0
+    for match in SYLLABLE.finditer(source):
+        if end < match.start():
+            converted.append(_encode(source[end:match.start()]))
+        reph, cluster, marks = match.groups()
+        # Do not isolate reph or split short-i across an explicit joiner.
+        if match[0] == EYELASH_RA or (
+            (match.end() < len(source) and source[match.end()] in "\u200c\u200d")
+            or (
+                match.start() > 0 and source[match.start() - 1] in "\u200c\u200d"
+                and not source.endswith(EYELASH_RA, 0, match.start())
+            )
+        ):
+            converted.append(_encode(match[0]))
+        else:
+            short_i = "l" if "ि" in marks else ""
+            nasal = "".join(mark for mark in marks if mark in "ंँ")
+            vowel = "".join(mark for mark in marks if mark not in "िंँ")
+            converted.append(short_i + _encode(cluster + vowel) + ("{" if reph else "") + _encode(nasal))
+        end = match.end()
+    converted.append(_encode(source[end:]))
+    return "".join(converted)

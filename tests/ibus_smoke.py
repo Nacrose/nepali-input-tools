@@ -102,6 +102,20 @@ def check_gtk_guide():
         with patch.object(Gtk.Clipboard, "get") as clipboard:
             preeti.copy_text()
             clipboard.return_value.set_text.assert_called_once_with("मोरङ्ग नेपाल", -1)
+        preeti.direction.set_active_id("to-preeti")
+        assert preeti.copy.get_label() == "Copy Preeti"
+        preeti.source_buffer.set_text("मोरङ्ग नेपाल")
+        preeti.convert_text()
+        assert preeti.result == "df]/Ë g]kfn"
+        with patch.object(Gtk.Clipboard, "get") as clipboard:
+            preeti.copy_text()
+            clipboard.return_value.set_text.assert_called_once_with("df]/Ë g]kfn", -1)
+        preeti.source_buffer.set_text("ॠ")
+        preeti.convert_text()
+        assert "could not be encoded" in preeti.status.get_text()
+        preeti.direction.set_active_id("to-unicode")
+        from preeti_tab import buffer_text
+        assert buffer_text(preeti.source_buffer) == "df]/Ë g]kfn"
         preeti.source_buffer.set_text("")
         assert not preeti.copy.get_sensitive()
     finally:
