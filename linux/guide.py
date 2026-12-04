@@ -10,7 +10,7 @@ GROUPS = (
     ("Vowels", "a aa i ii u uu e ai o au"),
     ("Consonants", "ka kha ga gha nga cha chha ja jha Ta Tha Da Dha Na ta tha da dha na pa pha ba bha ma ya ra la va sha Sha sa ha"),
     ("Vowel signs with क", "ka kaa ki kii ku kuu ke kai ko kau"),
-    ("Conjuncts", "kra ksha gya tra"),
+    ("Conjuncts", "kra ksha gya tra ngga"),
     ("Nasal marks", "ka* ka**"),
     ("Common words", "namaste mero naam nepal"),
 )
@@ -80,9 +80,13 @@ class Guide:
         self.composer = core.composer()
         self.widget = box()
         self.widget.pack_start(label("Search by Roman keys or Nepali output. Select a row to try it."), False, False, 0)
-        self.search = Gtk.SearchEntry(placeholder_text="Find a combination, e.g. kh or ख")
+        self.search = Gtk.SearchEntry(placeholder_text="Paste Nepali, e.g. ङ्ग, or search Roman keys")
         self.search.props.im_module = "gtk-im-context-simple"
         self.widget.pack_start(self.search, False, False, 0)
+        self.lookup = label("")
+        self.lookup.set_selectable(True)
+        devanagari(self.lookup, "label")
+        self.widget.pack_start(self.lookup, False, False, 0)
         self.try_field = roman_entry("Try a combination, e.g. ka**")
         self.result = label("")
         self.result.set_selectable(True)
@@ -95,7 +99,7 @@ class Guide:
         tree = columns(self.filter, ("Roman keys", "Nepali output", "Type"), 1)
         tree.get_selection().connect("changed", self.select)
         self.widget.pack_start(scroller(tree), True, True, 0)
-        self.search.connect("search-changed", lambda *_: self.filter.refilter())
+        self.search.connect("search-changed", self.search_changed)
         self.try_field.connect("changed", self.update)
         self.refresh({})
         self.try_field.set_text("ka")
@@ -103,6 +107,21 @@ class Guide:
     def matches(self, model, row, _data):
         query = self.search.get_text().strip().casefold()
         return any(query in value.casefold() for value in model[row])
+
+    def search_changed(self, *_):
+        self.filter.refilter()
+        query = self.search.get_text().strip()
+        parts = self.composer.reverse_keys(query)
+        self.lookup.set_text("")
+        if parts:
+            spelling = "".join(keys for keys, _ in parts)
+            options = inspect(self.composer, spelling)
+            if query in options:
+                roman_parts = " + ".join(keys for keys, _ in parts)
+                letters = " + ".join(letter for _, letter in parts)
+                action = "Press Space" if options.index(query) == 0 else f"Choose {options.index(query) + 1}"
+                self.lookup.set_text(f"{spelling} → {query}   ·   {action}\n{roman_parts} → {letters}")
+                self.try_field.set_text(spelling)
 
     def select(self, selection):
         model, row = selection.get_selected()

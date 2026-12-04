@@ -38,6 +38,7 @@ class Core:
         bind("learning_clear", c.c_bool, ptr)
         bind("new", ptr, ptr, c.c_char_p)
         bind("valid_alias", c.c_bool, c.c_char_p, c.c_char_p)
+        bind("reverse_keys", c.c_char_p, ptr, c.c_char_p)
         bind("free", None, ptr)
         bind("key", c.c_bool, ptr, c.c_uint32, c.c_uint32)
         bind("choose", c.c_bool, ptr, c.c_size_t)
@@ -80,6 +81,12 @@ class Composer:
 
     def choose(self, index):
         return self.api.ni_choose(self.state, index)
+
+    def reverse_keys(self, nepali):
+        if "\0" in nepali:
+            return []
+        output = self.api.ni_reverse_keys(self.state, nepali.encode()).decode()
+        return [line.split("\t") for line in output.splitlines()]
 
     @property
     def commit(self):

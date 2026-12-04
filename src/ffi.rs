@@ -9,6 +9,7 @@ struct State {
     commit: CString,
     roman: CString,
     candidates: CString,
+    reverse: CString,
 }
 
 impl State {
@@ -73,6 +74,7 @@ unsafe extern "C" fn ni_new(learning: *const Learning, alias_path: *const c_char
         commit: CString::default(),
         roman: CString::default(),
         candidates: CString::default(),
+        reverse: CString::default(),
     }))
 }
 
@@ -140,4 +142,22 @@ unsafe extern "C" fn ni_valid_alias(roman: *const c_char, nepali: *const c_char)
         (Ok(roman), Ok(nepali)) => crate::valid_alias(roman, nepali),
         _ => false,
     }
+}
+
+#[no_mangle]
+unsafe extern "C" fn ni_reverse_keys(state: *mut State, nepali: *const c_char) -> *const c_char {
+    use std::fmt::Write;
+
+    let mut result = String::new();
+    if let Some(parts) = CStr::from_ptr(nepali)
+        .to_str()
+        .ok()
+        .and_then(crate::reverse_keys)
+    {
+        for (keys, letters) in parts {
+            writeln!(result, "{keys}\t{letters}").expect("writing into a String");
+        }
+    }
+    (*state).reverse = CString::new(result).unwrap_or_default();
+    (*state).reverse.as_ptr()
 }

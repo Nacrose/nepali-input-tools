@@ -7,7 +7,7 @@ pub use aliases::valid_alias;
 pub use learning::Learning;
 use std::collections::HashMap;
 use std::path::PathBuf;
-pub use transliterate::candidates;
+pub use transliterate::{candidates, reverse_keys};
 use transliterate::{CANDIDATES, MAX_ROMAN};
 
 #[derive(Clone, Copy)]

@@ -82,6 +82,28 @@ fn letter_candidates_include_halant_and_nasal_marks() {
 }
 
 #[test]
+fn reverse_guide_explains_conjuncts_and_only_offers_working_keys() {
+    use nepali_input::reverse_keys;
+
+    assert_eq!(
+        reverse_keys("ङ्ग").unwrap(),
+        [("ng".to_owned(), "ङ्"), ("ga".to_owned(), "ग")]
+    );
+    for (nepali, roman) in [("मोरङ्ग", "morangga"), ("क्", "k"), ("किँ", "ki**")]
+    {
+        let spelling: String = reverse_keys(nepali)
+            .unwrap()
+            .into_iter()
+            .map(|(keys, _)| keys)
+            .collect();
+        assert_eq!(spelling, roman);
+        assert!(candidates(&spelling).contains(&nepali.to_owned()));
+    }
+    assert!(reverse_keys("not Nepali").is_none());
+    assert!(reverse_keys("स्ह").is_none());
+}
+
+#[test]
 fn aliases_take_effect_on_the_next_word_and_keep_literal_punctuation() {
     let directory = std::env::temp_dir().join(format!("nepali-alias-test-{}", std::process::id()));
     std::fs::create_dir_all(&directory).unwrap();

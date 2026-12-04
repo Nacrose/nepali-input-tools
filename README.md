@@ -33,7 +33,7 @@ sh linux/build-deb.sh
 Install the generated package using its path. For example, on amd64:
 
 ```sh
-sudo apt install ./target/nepali-phonetic_0.1.4_amd64.deb
+sudo apt install ./target/nepali-phonetic_0.1.5_amd64.deb
 ```
 
 Sign out and back in, then open GNOME **Settings → Keyboard → Input Sources**, add **Nepali Phonetic** under Nepali, and switch to it. Other IBus desktops can add it through `ibus-setup`. Open the installed preview with `/usr/lib/nepali-input/preview.py`.
@@ -83,7 +83,7 @@ sh linux/stage.sh target/stage
 dbus-run-session -- /usr/bin/python3 tests/ibus_smoke.py --stage target/stage
 ```
 
-Add `--gtk` to the smoke test on a desktop with GTK 3 to verify typing in the preview widget.
+Add `--gtk` to the smoke test on a desktop with GTK 3 to verify guide lookup and confirm IBus can use shortcuts saved in GTK.
 
 The starter dictionary in `data/words.tsv` is a small, hand-curated list. The phonetic fallback handles unseen words, but informal Roman spelling can map to several valid Nepali spellings. Aksharantar ingestion, human language evaluation, and context-aware ranking are future milestones. macOS InputMethodKit, Windows TSF, and Fcitx5 are separate integrations that remain to be built and tested.
 
@@ -119,7 +119,7 @@ In the repository's Pages settings, select **GitHub Actions**. Set the repositor
 
 Open **Nepali Phonetic** from your app launcher or choose **Typing guide and shortcuts** from the IBus menu. On a source checkout, run `/usr/bin/python3 linux/preview.py --guide` after building the library.
 
-Search the guide by Roman keys or Nepali output. Select an example or type a combination into the live field to see its current candidates in Kalimati.
+Search the guide by Roman keys or paste a Nepali letter, conjunct, or word to look up a verified key sequence. For example, `ङ्ग` shows `ngga` and the parts `ng + ga` → `ङ् + ग`. Select an example or type a combination into the live field to see its current candidates in Kalimati.
 
 In **Shortcuts**, enter a Roman shortcut and paste or type its Nepali output. A letters-only shortcut such as `aakash` → **आकाश** puts that spelling first. A shortcut ending in a semicolon, such as `k;` → **क्**, inserts the output immediately without a space. When no matching shortcut exists, the semicolon acts as punctuation. Shortcuts are case-sensitive and apply to exact spellings. The keyboard reloads them at the start of each word.
 

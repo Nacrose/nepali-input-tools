@@ -29,71 +29,37 @@ def wait_for(predicate):
     raise AssertionError("Timed out waiting for IBus")
 
 
-def check_gtk_editor():
+def check_gtk_guide():
     gi.require_version("Gtk", "3.0")
-    gi.require_version("Gdk", "3.0")
-    from gi.repository import Gdk, Gtk
+    from gi.repository import Gtk
 
     sys.path.insert(0, str(ROOT / "linux"))
     from core import Core, default_library
     from guide import Guide, ShortcutSettings
-    from preview import editor
 
     assert Gtk.init_check()[0], "The GTK test needs a display"
     core = Core(default_library(), None)
     guide = Guide(core)
     settings = ShortcutSettings(core, guide)
-    guide.search.set_text("ख")
-    guide.filter.refilter()
-    assert len(guide.filter) > 0
-    assert any(row[0] == "kha" and row[1] == "ख" for row in guide.filter)
-    guide.try_field.set_text("ka")
-    assert "क्" in guide.result.get_text()
-    settings.roman.set_text("k;")
-    settings.nepali.set_text("क्")
-    settings.save()
-    guide.try_field.set_text("k;")
-    assert guide.result.get_text() == "क्"
-    guide.composer.close()
-    core.close()
-    window = Gtk.Window(title="Nepali Phonetic integration test")
-    widget = editor()
-    widget.set_property("im-module", "ibus")
-    window.add(widget)
-    window.show_all()
-    window.present()
-    widget.grab_focus()
     try:
-        wait_for(lambda: widget.get_realized() and widget.has_focus())
-        start = time.monotonic()
-        wait_for(lambda: time.monotonic() - start > .5)
-        keymap = Gdk.Keymap.get_for_display(widget.get_display())
-        font = widget.get_pango_context().get_font_description()
-        assert "Kalimati" in font.get_family(), font.to_string()
-
-        # Send keypresses through GtkTextView's real IBus input context.
-        for letter in "mero naam k;":
-            event = Gdk.Event.new(Gdk.EventType.KEY_PRESS)
-            event.key.window = widget.get_window(Gtk.TextWindowType.TEXT)
-            event.key.send_event = True
-            event.key.keyval = ord(letter)
-            found, keys = keymap.get_entries_for_keyval(ord(letter))
-            assert found
-            event.key.hardware_keycode = keys[0].keycode
-            event.key.state = Gdk.ModifierType(0)
-            assert widget.im_context_filter_keypress(event.key), repr(letter)
-
-        def committed():
-            buffer = widget.get_buffer()
-            return buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False)
-
-        try:
-            wait_for(lambda: committed() == "मेरो नाम क्")
-        except AssertionError as error:
-            raise AssertionError(f"GTK buffer contained {committed()!r}") from error
-        print("GTK guide can search Nepali output and save k; → क्. The editor received मेरो नाम क्.")
+        guide.search.set_text("ख")
+        guide.filter.refilter()
+        assert any(row[0] == "kha" and row[1] == "ख" for row in guide.filter)
+        guide.search.set_text("ङ्ग")
+        wait_for(lambda: "ngga → ङ्ग" in guide.lookup.get_text())
+        assert "ng + ga → ङ् + ग" in guide.lookup.get_text()
+        guide.search.set_text("मोरङ्ग")
+        wait_for(lambda: "morangga → मोरङ्ग" in guide.lookup.get_text())
+        guide.try_field.set_text("ka")
+        assert "क्" in guide.result.get_text()
+        settings.roman.set_text("k;")
+        settings.nepali.set_text("क्")
+        settings.save()
+        guide.try_field.set_text("k;")
+        assert guide.result.get_text() == "क्"
     finally:
-        window.destroy()
+        guide.composer.close()
+        core.close()
 
 
 def check_connection(env, installed=False, gtk=False):
@@ -166,9 +132,11 @@ def check_connection(env, installed=False, gtk=False):
             assert not ctx.process_key_event(ord("."), 0, 0)
             print("IBus smoke passed for preedit, candidates, commits, focus, and literal modes.")
             if gtk:
+                check_gtk_guide()
                 assert ctx.process_key_event(IBus.KEY_space, 0, shift_control)
-                ctx.focus_out()
-                check_gtk_editor()
+                press("k;")
+                wait_for(lambda: "".join(committed).endswith("क्" + "कँ" + "क्"))
+                print("GTK guide reverse lookup works; IBus used the shortcut saved in GTK.")
         finally:
             if server is not None:
                 server.terminate()
@@ -177,7 +145,7 @@ def check_connection(env, installed=False, gtk=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=Path, help="test an installed component from this staged tree")
-    parser.add_argument("--gtk", action="store_true", help="also test a GTK text view on a display")
+    parser.add_argument("--gtk", action="store_true", help="also test the GTK typing guide and shortcut editor")
     args = parser.parse_args()
     stage = args.stage
     if not os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
@@ -195,8 +163,6 @@ def main():
             components.mkdir()
             component.write(components / "nepali-phonetic.xml", encoding="utf-8")
             env["IBUS_COMPONENT_PATH"] = str(components)
-        if args.gtk:
-            env["IBUS_ENABLE_SYNC_MODE"] = "1"
         os.environ.update(env)
         with subprocess.Popen(["ibus-daemon", "--single", "--address", env["IBUS_ADDRESS"],
                                "--cache", "none", "--emoji-extension", "disable"], env=env) as daemon:

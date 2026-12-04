@@ -191,3 +191,52 @@ pub fn candidates(roman: &str) -> Vec<String> {
     results.push(roman.to_owned());
     results
 }
+
+/// Explain one Devanagari spelling using keys the forward engine accepts.
+pub fn reverse_keys(nepali: &str) -> Option<Vec<(String, &str)>> {
+    if nepali.is_empty() || nepali.chars().take(MAX_ROMAN + 1).count() > MAX_ROMAN {
+        return None;
+    }
+    let mut parts = Vec::new();
+    let mut rest = nepali;
+    while let Some(first) = rest.chars().next() {
+        let before = rest;
+        rest = &rest[first.len_utf8()..];
+        let letter = &before[..first.len_utf8()];
+        let mut roman =
+            if let Some((key, _)) = CONSONANTS.iter().find(|(_, output)| *output == letter) {
+                let mut roman = (*key).to_owned();
+                if let Some(after) = rest.strip_prefix('्') {
+                    rest = after;
+                    parts.push((roman, &before[..before.len() - rest.len()]));
+                    continue;
+                }
+                let (vowel, sign) = VOWELS
+                    .iter()
+                    .find(|(_, _, sign)| !sign.is_empty() && rest.starts_with(sign))
+                    .map_or(("a", ""), |(key, _, sign)| (*key, *sign));
+                roman.push_str(vowel);
+                rest = &rest[sign.len()..];
+                roman
+            } else {
+                VOWELS
+                    .iter()
+                    .find(|(_, independent, _)| *independent == letter)?
+                    .0
+                    .to_owned()
+            };
+        if let Some(after) = rest.strip_prefix('ँ') {
+            roman.push_str("**");
+            rest = after;
+        } else if let Some(after) = rest.strip_prefix('ं') {
+            roman.push('*');
+            rest = after;
+        }
+        parts.push((roman, &before[..before.len() - rest.len()]));
+    }
+    let spelling: String = parts.iter().map(|(roman, _)| roman.as_str()).collect();
+    candidates(&spelling)
+        .iter()
+        .any(|word| word == nepali)
+        .then_some(parts)
+}
