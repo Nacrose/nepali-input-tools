@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleDisplayName</key><string>Nepali Phonetic</string>
+    <key>CFBundleName</key><string>Nepali Phonetic</string>
+    <key>CFBundleExecutable</key><string>NepaliPhonetic</string>
+    <key>CFBundleIdentifier</key><string>io.github.nacrose.nepali-phonetic</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleShortVersionString</key><string>0.1.6</string>
+    <key>LSMinimumSystemVersion</key><string>13.0</string>
+    <key>LSBackgroundOnly</key><true/>
+    <key>InputMethodConnectionName</key><string>io.github.nacrose.nepali-phonetic.Connection</string>
+    <key>InputMethodServerControllerClass</key><string>NepaliInputController</string>
+    <key>TISInputSourceID</key><string>io.github.nacrose.nepali-phonetic</string>
+    <key>TISIntendedLanguage</key><string>ne</string>
+    <key>tsInputMethodCharacterRepertoireKey</key>
+    <array><string>ne</string></array>
+</dict>
+</plist>

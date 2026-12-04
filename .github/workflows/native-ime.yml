@@ -1,0 +1,57 @@
+name: Build native input methods
+
+on:
+  pull_request:
+    paths: ['native/**', 'src/**', 'Cargo.*', '.github/workflows/native-ime.yml']
+  push:
+    branches: [main, 'codex/native-ime']
+    paths: ['native/**', 'src/**', 'Cargo.*', '.github/workflows/native-ime.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: macOS ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: cargo test --locked --offline
+      - run: sh native/macos/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nepali-input-method-${{ matrix.runner }}-test
+          path: target/nepali-phonetic-*-macos-*.zip
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: cargo test --locked --offline
+      - name: Build and load the 64-bit text service
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          if errorlevel 1 exit /b 1
+          call native\windows\build.cmd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nepali-input-method-windows-x64-test
+          path: target/native-windows/NepaliPhonetic.dll
+          if-no-files-found: error

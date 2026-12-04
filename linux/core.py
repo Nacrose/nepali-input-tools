@@ -3,10 +3,16 @@ import ctypes as c
 from enum import IntEnum
 import os
 from pathlib import Path
+import sys
 
 
 def aliases_path():
-    directory = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    if sys.platform == "win32":
+        directory = Path(os.environ.get("APPDATA") or Path.home() / "AppData/Roaming")
+    elif sys.platform == "darwin":
+        directory = Path.home() / "Library/Application Support"
+    else:
+        directory = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
     return directory / "nepali-input/aliases.tsv"
 
 
@@ -118,5 +124,8 @@ def default_learning_path():
 
 def default_library():
     local = Path(__file__).resolve().parent
-    installed = local / "libnepali_input.so"
-    return installed if installed.exists() else local.parent / "target/release/libnepali_input.so"
+    filename = {"win32": "nepali_input.dll", "darwin": "libnepali_input.dylib"}.get(
+        sys.platform, "libnepali_input.so"
+    )
+    installed = local / filename
+    return installed if installed.exists() else local.parent / "target/release" / filename

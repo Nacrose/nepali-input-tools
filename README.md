@@ -134,3 +134,7 @@ For example, the legacy text `df]/Ë` converts to **मोरङ्ग**. Click 
 Conversion runs offline. Paste only the Preeti portions of mixed-language documents because plain-text paste loses font information and Preeti shares codes with English letters. Existing Unicode Nepali runs are preserved. Use selectable text from the source document.
 
 The forward mapping and reshaping rules are adapted from [legacy-fonts-to-unicode at 38597be](https://github.com/osamamumtaz01/legacy-fonts-to-unicode/blob/38597beabe78f9ac4f36a66073eae3194014521f/src/preeti.ts), based on preeti2unicode. The included `licenses/preeti-converter-MIT.txt` contains the upstream license and attribution.
+
+## Native macOS and Windows development
+
+See [native system-wide input methods](native/README.md) for development builds, installation for testing, and release signing requirements.
