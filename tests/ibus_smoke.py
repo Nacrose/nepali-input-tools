@@ -132,6 +132,12 @@ def check_connection(env, installed=False, gtk=False):
             wait_for(lambda: "".join(committed).endswith("दिन नमस्ते।"))
             press(".")
             wait_for(lambda: "".join(committed).endswith("नमस्ते।।"))
+            press("ka")
+            wait_for(lambda: bool(candidates) and candidates[-1] == ["क", "क्", "कँ", "कं", "ka"])
+            press("2")
+            wait_for(lambda: "".join(committed).endswith("।।क्"))
+            press("ka3")
+            wait_for(lambda: "".join(committed).endswith("क्" + "कँ"))
 
             ctx.set_content_type(IBus.InputPurpose.PASSWORD, 0)
             assert not ctx.process_key_event(ord("n"), 0, 0)

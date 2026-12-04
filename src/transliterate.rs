@@ -174,6 +174,20 @@ pub fn candidates(roman: &str) -> Vec<String> {
             }
         }
     }
+    // Offer letter forms for a single consonant, with or without its inherent vowel.
+    // Short dictionary matches keep their usual priority.
+    if let Some((_, letter)) = CONSONANTS.iter().find(|(key, _)| {
+        phonetic_input
+            .strip_prefix(key)
+            .is_some_and(|suffix| matches!(suffix, "" | "a"))
+    }) {
+        for mark in ['्', 'ँ', 'ं'] {
+            let word = format!("{letter}{mark}");
+            if results.len() < CANDIDATES - 1 && !results.contains(&word) {
+                results.push(word);
+            }
+        }
+    }
     results.push(roman.to_owned());
     results
 }

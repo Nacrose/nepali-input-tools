@@ -65,6 +65,23 @@ fn period_inserts_danda_only_in_nepali_mode() {
 }
 
 #[test]
+fn letter_candidates_include_halant_and_nasal_marks() {
+    for roman in ["k", "ka", "KA"] {
+        assert_eq!(candidates(roman), ["क", "क्", "कँ", "कं", roman]);
+    }
+    assert_eq!(candidates("kha"), ["ख", "ख्", "खँ", "खं", "kha"]);
+    assert_eq!(&candidates("ma")[..2], ["म", "मा"]);
+    assert_eq!(candidates("kra")[0], "क्र");
+    assert_eq!(candidates("ka**")[0], "कँ");
+
+    let mut composer = Composer::new(Learning::default());
+    type_word(&mut composer, "ka");
+    assert_eq!(composer.process(Key::Character('2')).commit, "क\u{094d}");
+    type_word(&mut composer, "ka");
+    assert_eq!(composer.process(Key::Character('3')).commit, "क\u{0901}");
+}
+
+#[test]
 fn alternate_commit_keep_roman_and_focus_reset() {
     let mut composer = Composer::new(Learning::default());
     type_word(&mut composer, "din");

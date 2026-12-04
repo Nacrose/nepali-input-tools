@@ -33,7 +33,7 @@ sh linux/build-deb.sh
 Install the generated package using its path. For example, on amd64:
 
 ```sh
-sudo apt install ./target/nepali-phonetic_0.1.2_amd64.deb
+sudo apt install ./target/nepali-phonetic_0.1.3_amd64.deb
 ```
 
 Sign out and back in, then open GNOME **Settings → Keyboard → Input Sources**, add **Nepali Phonetic** under Nepali, and switch to it. Other IBus desktops can add it through `ibus-setup`. Open the installed preview with `/usr/lib/nepali-input/preview.py`.
@@ -54,6 +54,7 @@ To remove it, remove it from your input sources, run `sudo apt remove nepali-pho
 | `mero naam` then Space | `मेरो नाम `. Space inserts one separator. |
 | `ma nepali hu` | `म नेपाली हुँ` as words are committed. |
 | `din` | Offers `दिन` and `दीन`. Press a displayed number, click, or use ↑/↓ and Enter. Number and mouse selection commit the word directly. |
+| `ka` | Offers `क`, `क्` (halant), `कँ` (chandrabindu), and `कं` (anusvara). Press a number to insert a form without adding a space. Type `kra` for the conjunct `क्र`. |
 | Backspace | Edit the Roman letters while the word is still being composed. |
 | Escape | Keep the current word in Roman letters. |
 | Ctrl+Shift+Space | Toggle between Nepali and literal entry. The panel mode menu provides the same action. |
@@ -94,12 +95,12 @@ GitHub builds the Linux package and publishes release files when a matching vers
 
 ### Enable updates on Ubuntu or Debian
 
-Once the maintainer publishes the signed APT archive and announces the signing fingerprint, download the public key from the archive. Use the full fingerprint from the maintainer's announcement.
+Install a current Debian package from [GitHub Releases](https://github.com/Nacrose/nepali-input-tools/releases/latest) first. The official update archive uses the signing fingerprint `AE9BB411EE1A7746ACA51C5E9F80EE247EA98027`.
 
 ```sh
 sudo apt install unattended-upgrades
 curl -fL -o nepali-input-tools.asc https://nacrose.github.io/nepali-input-tools/nepali-input-tools.asc
-sudo /usr/lib/nepali-input/enable-updates.sh nepali-input-tools.asc EXPECTED_FINGERPRINT
+sudo /usr/lib/nepali-input/enable-updates.sh nepali-input-tools.asc AE9BB411EE1A7746ACA51C5E9F80EE247EA98027
 sudo apt update
 apt-cache policy nepali-phonetic
 ```
