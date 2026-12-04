@@ -91,7 +91,7 @@ The starter dictionary in `data/words.tsv` is a small, hand-curated list. The ph
 
 ## Releases and automatic updates
 
-GitHub builds the Linux package and publishes release files when a matching version tag is pushed. The signed update archive is optional and must be enabled by the repository maintainer before users opt in.
+GitHub builds the Linux package and publishes release files when a matching version tag is pushed. The signed APT archive is deployed separately by running the release workflow from the default branch. This keeps the update channel on the maintained version when historical releases are added.
 
 ### Enable updates on Ubuntu or Debian
 
@@ -111,7 +111,7 @@ To opt out, remove the dedicated files `/etc/apt/sources.list.d/nepali-input-too
 
 ### Maintainer setup
 
-In the repository's Pages settings, select **GitHub Actions**. Set the repository secret `NEPALI_APT_SIGNING_KEY` to an ASCII-armored export of the project's dedicated unattended OpenPGP signing key. Keep a protected backup. Set `NEPALI_APT_SIGNING_FINGERPRINT` as a repository Actions variable to the key's full primary fingerprint. Publish that fingerprint through a separate trusted channel for users to verify at setup. Push version tags from the maintained branch in increasing order. The `github-pages` environment must allow deployment from the maintained branch for manual publishing and from `v*` tags for publishing on release.
+In the repository's Pages settings, select **GitHub Actions**. Set the repository secret `NEPALI_APT_SIGNING_KEY` to an ASCII-armored export of the project's dedicated unattended OpenPGP signing key. Keep a protected backup. Set `NEPALI_APT_SIGNING_FINGERPRINT` as a repository Actions variable to the key's full primary fingerprint. Publish that fingerprint through a separate trusted channel for users to verify at setup. Push version tags from the maintained branch in increasing order. Keep the `github-pages` environment restricted to the default branch. Run **Release Linux package** from that branch to publish the current APT archive. To backfill releases from preserved source commits, pass comma-separated `version=commit` pairs in the **backfill** input, oldest first.
 
 [GitHub Pages workflow setup](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) · [Ubuntu unattended upgrades](https://documentation.ubuntu.com/security/security-updates/)
 
