@@ -1,0 +1,115 @@
+# Nepali Phonetic
+
+An offline Roman-to-Unicode Nepali input method. The prototype runs on desktop Linux through IBus. The transliteration, ranking, editing state and learning are in Rust. A small Python/PyGObject adapter talks to IBus. There are no Cargo dependencies or runtime network services.
+
+## Try on Linux
+
+On Ubuntu or Debian, the runtime needs IBus, system Python 3, PyGObject and the IBus typelibs. Use an IBus desktop session. The optional preview needs GTK 3 and its typelibs. Building from source requires Rust and Cargo.
+
+```sh
+sudo apt install ibus python3-gi gir1.2-ibus-1.0 gir1.2-gtk-3.0
+cargo build --release --offline
+```
+
+For a temporary session, keep the following first command running. In a second terminal, select the registered engine. After trying it, switch to another input source before stopping the engine.
+
+```sh
+/usr/bin/python3 linux/ibus_engine.py
+```
+
+```sh
+ibus engine nepali-phonetic
+/usr/bin/python3 linux/preview.py
+```
+
+### Add it to the desktop input menu
+
+On Debian or Ubuntu, build the package for your architecture and install it through APT. Building the package uses the Debian packaging tools and `readelf` from binutils.
+
+```sh
+sh linux/build-deb.sh
+```
+
+Install the generated package using its path. For example, on amd64:
+
+```sh
+sudo apt install ./target/nepali-phonetic_0.1.2_amd64.deb
+```
+
+Sign out and back in, then open GNOME **Settings → Keyboard → Input Sources**, add **Nepali Phonetic** under Nepali, and switch to it. Other IBus desktops can add it through `ibus-setup`. Open the installed preview with `/usr/lib/nepali-input/preview.py`.
+
+If GNOME only shows **Other** after a fresh install, the running IBus service may still have the old registry. On Ubuntu GNOME, restart the user service or sign out and back in. Then reopen Settings and check for the engine.
+
+```sh
+systemctl --user restart org.freedesktop.IBus.session.GNOME.service
+ibus list-engine | grep -F nepali-phonetic
+```
+
+To remove it, remove it from your input sources, run `sudo apt remove nepali-phonetic`, and sign out and back in. Learning data is per user and can be cleared separately.
+
+## Typing
+
+| Text or key | Behavior |
+|---|---|
+| `mero naam` then Space | `मेरो नाम `. Space inserts one separator. |
+| `ma nepali hu` | `म नेपाली हुँ` as words are committed. |
+| `din` | Offers `दिन` and `दीन`. Press a displayed number, click, or use ↑/↓ and Enter. Number and mouse selection commit the word directly. |
+| Backspace | Edit the Roman letters while the word is still being composed. |
+| Escape | Keep the current word in Roman letters. |
+| Ctrl+Shift+Space | Toggle between Nepali and literal entry. The panel mode menu provides the same action. |
+| `.` | Insert Nepali full stop `।`. In English mode or fields that use literal typing, it enters a regular period. |
+| `*` or `**` after a sound | Add anusvara `ं` or chandrabindu `ँ`. Use English mode to type a literal asterisk. |
+| `aa`, `ii`, `uu`, `T`, `Th`, `D`, `Dh`, `N`, `Sh` | Specify a long vowel or an explicit retroflex sound in phonetic fallback. |
+
+Punctuation commits the current word. Changing focus clears an unfinished word. A field that reports a password, PIN, private hint, URL, email, phone or numeric purpose receives literal typing. For mixed-language text in other fields, use English mode as needed.
+
+Explicitly choosing the same candidate twice can move it to the top for that Roman spelling. Local counts live in `${XDG_STATE_HOME:-~/.local/state}/nepali-input/learned.tsv`. Use **Clear learned choices** in the IBus panel menu to delete them. Launch the engine with `NEPALI_INPUT_LEARNING=0` to disable learning for that process.
+
+## Fonts
+
+The bundled typing preview uses **Kalimati** by default, with Noto Sans Devanagari as its fallback. Install Kalimati as a system or user font if it is missing. Check font resolution with `fc-match Kalimati`. The font file is supplied by your system.
+
+IBus delegates candidate rendering to the desktop panel. The standalone IBus GTK panel offers **Use custom font** in IBus Preferences. Choose Kalimati there if you want the popup to match. GNOME Shell draws its own panel and can apply its own fonts. Committed Unicode text uses the destination application's document font.
+
+## Development and scope
+
+```sh
+cargo test --offline
+cargo clippy --offline --all-targets -- -D warnings
+cargo build --release --offline
+dbus-run-session -- /usr/bin/python3 tests/ibus_smoke.py
+sh linux/stage.sh target/stage
+dbus-run-session -- /usr/bin/python3 tests/ibus_smoke.py --stage target/stage
+```
+
+Add `--gtk` to the smoke test on a desktop with GTK 3 to verify typing in the preview widget.
+
+The starter dictionary in `data/words.tsv` is a small, hand-curated list. The phonetic fallback handles unseen words, but informal Roman spelling can map to several valid Nepali spellings. Aksharantar ingestion, human language evaluation, and context-aware ranking are future milestones. macOS InputMethodKit, Windows TSF, and Fcitx5 are separate integrations that remain to be built and tested.
+
+[IBus component registry](https://ibus.github.io/docs/ibus-1.5/IBusRegistry.html) · [IBus engine API](https://ibus.github.io/docs/ibus-1.5/IBusEngine.html) · [Aksharantar licensing](https://huggingface.co/datasets/ai4bharat/Aksharantar#licensing-information)
+
+## Releases and automatic updates
+
+GitHub builds the Linux package and publishes release files when a matching version tag is pushed. The signed update archive is optional and must be enabled by the repository maintainer before users opt in.
+
+### Enable updates on Ubuntu or Debian
+
+Once the maintainer publishes the signed APT archive and announces the signing fingerprint, download the public key from the archive. Use the full fingerprint from the maintainer's announcement.
+
+```sh
+sudo apt install unattended-upgrades
+curl -fL -o nepali-input-tools.asc https://nacrose.github.io/nepali-input-tools/nepali-input-tools.asc
+sudo /usr/lib/nepali-input/enable-updates.sh nepali-input-tools.asc EXPECTED_FINGERPRINT
+sudo apt update
+apt-cache policy nepali-phonetic
+```
+
+With the system's periodic package refresh and unattended upgrades enabled, future releases install on that schedule. The APT source has its own signing key and the configuration allows only Nepali Phonetic packages from the Pages host. The input engine itself continues to work offline. Restart the IBus session or sign out and back in to use an installed upgrade.
+
+To opt out, remove the dedicated files `/etc/apt/sources.list.d/nepali-input-tools.sources`, `/etc/apt/preferences.d/nepali-input-tools`, `/etc/apt/apt.conf.d/52nepali-input-tools`, and `/etc/apt/keyrings/nepali-input-tools.gpg`. This preserves the installed package.
+
+### Maintainer setup
+
+In the repository's Pages settings, select **GitHub Actions**. Set the repository secret `NEPALI_APT_SIGNING_KEY` to an ASCII-armored export of the project's dedicated unattended OpenPGP signing key. Keep a protected backup. Set `NEPALI_APT_SIGNING_FINGERPRINT` as a repository Actions variable to the key's full primary fingerprint. Publish that fingerprint through a separate trusted channel for users to verify at setup. Push version tags from the maintained branch in increasing order. The `github-pages` environment must allow deployment from the maintained branch for manual publishing and from `v*` tags for publishing on release.
+
+[GitHub Pages workflow setup](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) · [Ubuntu unattended upgrades](https://documentation.ubuntu.com/security/security-updates/)

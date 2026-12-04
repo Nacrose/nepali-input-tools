@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component>
+  <name>org.freedesktop.IBus.NepaliPhonetic</name>
+  <description>Nepali phonetic Unicode input</description>
+  <exec>/usr/bin/python3 /usr/lib/nepali-input/ibus_engine.py --ibus</exec>
+  <version>0.1.2</version>
+  <textdomain>nepali-input</textdomain>
+  <engines>
+    <engine>
+      <name>nepali-phonetic</name>
+      <longname>Nepali Phonetic</longname>
+      <description>Type Roman Nepali with word suggestions</description>
+      <language>ne</language>
+      <layout>us</layout>
+      <symbol>ने</symbol>
+    </engine>
+  </engines>
+</component>

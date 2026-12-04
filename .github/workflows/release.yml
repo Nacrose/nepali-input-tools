@@ -1,0 +1,88 @@
+name: Release Linux package
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-release
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      apt: ${{ steps.archive.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and test
+        run: |
+          cargo test --locked --offline
+          cargo clippy --locked --offline --all-targets -- -D warnings
+          sh linux/build-deb.sh
+      - name: Verify tag matches the package
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          package=$(find target -maxdepth 1 -name '*.deb' -print -quit)
+          test "$TAG" = "v$(dpkg-deb -f "$package" Version)"
+      - name: Build signed APT archive when configured
+        id: archive
+        if: github.ref_type == 'tag' || github.ref_name == github.event.repository.default_branch
+        env:
+          SIGNING_KEY: ${{ secrets.NEPALI_APT_SIGNING_KEY }}
+          SIGNING_FINGERPRINT: ${{ vars.NEPALI_APT_SIGNING_FINGERPRINT }}
+        run: |
+          set -eu
+          if [ -z "$SIGNING_KEY" ] && [ -z "$SIGNING_FINGERPRINT" ]; then
+            echo 'enabled=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$SIGNING_KEY" ] || [ -z "$SIGNING_FINGERPRINT" ]; then
+            echo 'Configure both APT signing settings before publishing.' >&2
+            exit 1
+          fi
+          export GNUPGHOME="$(mktemp -d)"
+          trap 'gpgconf --kill gpg-agent; rm -rf -- "$GNUPGHOME"' EXIT
+          printf '%s' "$SIGNING_KEY" | gpg --batch --import
+          unset SIGNING_KEY
+          sh linux/build-apt-repo.sh target/apt "$SIGNING_FINGERPRINT" target/*.deb
+          echo 'enabled=true' >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.archive.outputs.enabled == 'true'
+        with:
+          path: target/apt
+      - name: Publish GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          package=$(find target -maxdepth 1 -name '*.deb' -print -quit)
+          sha256sum "$package" | sed 's|  target/|  |' > target/SHA256SUMS
+          gh release create "$TAG" "$package" target/SHA256SUMS --verify-tag --generate-notes
+
+  apt:
+    if: needs.package.outputs.apt == 'true'
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
