@@ -1,9 +1,14 @@
 #!/usr/bin/python3
 """Open a GTK typing pad using your active desktop input method."""
+import argparse
+
 import gi
 
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
+
+from core import Core, default_library
+from guide import Guide, ShortcutSettings
 
 
 def editor():
@@ -20,8 +25,16 @@ def editor():
 
 
 def main():
-    window = Gtk.Window(title="Nepali Phonetic Preview")
-    window.set_default_size(630, 350)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--guide", action="store_true", help="open the typing guide")
+    args = parser.parse_args()
+    try:
+        core = Core(default_library(), None)
+    except OSError as error:
+        parser.exit(1, f"Nepali Phonetic: {error}. Build with cargo build --release --offline.\n")
+
+    window = Gtk.Window(title="Nepali Phonetic")
+    window.set_default_size(690, 540)
     layout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
     layout.set_border_width(12)
     instructions = Gtk.Label(label="Select Nepali Phonetic from your input sources, then type mero naam.")
@@ -33,11 +46,24 @@ def main():
     view = editor()
     scroll.add(view)
     layout.pack_start(scroll, True, True, 0)
-    window.add(layout)
+    notebook = Gtk.Notebook()
+    guide = Guide(core)
+    shortcuts = ShortcutSettings(core, guide)
+    for page, title in [(layout, "Typing pad"), (guide.widget, "Typing guide"), (shortcuts.widget, "Shortcuts")]:
+        notebook.append_page(page, Gtk.Label(label=title))
+    window.add(notebook)
     window.connect("destroy", Gtk.main_quit)
     window.show_all()
-    view.grab_focus()
-    Gtk.main()
+    if args.guide:
+        notebook.set_current_page(1)
+        guide.search.grab_focus()
+    else:
+        view.grab_focus()
+    try:
+        Gtk.main()
+    finally:
+        guide.composer.close()
+        core.close()
 
 
 if __name__ == "__main__":

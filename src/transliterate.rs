@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 
 pub const MAX_ROMAN: usize = 64;
-const CANDIDATES: usize = 5;
+pub(crate) const CANDIDATES: usize = 5;
 
 const VOWELS: &[(&str, &str, &str)] = &[
     ("aa", "आ", "ा"),

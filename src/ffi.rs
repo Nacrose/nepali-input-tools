@@ -51,9 +51,25 @@ unsafe extern "C" fn ni_learning_free(learning: *mut Learning) {
 }
 
 #[no_mangle]
-unsafe extern "C" fn ni_new(learning: *const Learning) -> *mut State {
+unsafe extern "C" fn ni_new(learning: *const Learning, alias_path: *const c_char) -> *mut State {
+    let mut composer = Composer::new((*learning).clone());
+    if !alias_path.is_null() {
+        #[cfg(unix)]
+        {
+            use std::os::unix::ffi::OsStrExt;
+            composer = composer.with_alias_file(PathBuf::from(std::ffi::OsStr::from_bytes(
+                CStr::from_ptr(alias_path).to_bytes(),
+            )));
+        }
+        #[cfg(not(unix))]
+        {
+            composer = composer.with_alias_file(PathBuf::from(
+                CStr::from_ptr(alias_path).to_string_lossy().into_owned(),
+            ));
+        }
+    }
     Box::into_raw(Box::new(State {
-        composer: Composer::new((*learning).clone()),
+        composer,
         commit: CString::default(),
         roman: CString::default(),
         candidates: CString::default(),
@@ -113,4 +129,15 @@ unsafe extern "C" fn ni_selected(state: *const State) -> usize {
 #[no_mangle]
 unsafe extern "C" fn ni_nepali(state: *const State) -> bool {
     (*state).composer.nepali()
+}
+
+#[no_mangle]
+unsafe extern "C" fn ni_valid_alias(roman: *const c_char, nepali: *const c_char) -> bool {
+    match (
+        CStr::from_ptr(roman).to_str(),
+        CStr::from_ptr(nepali).to_str(),
+    ) {
+        (Ok(roman), Ok(nepali)) => crate::valid_alias(roman, nepali),
+        _ => false,
+    }
 }

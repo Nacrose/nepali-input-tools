@@ -1,6 +1,8 @@
 #!/usr/bin/python3
 """IBus frontend for Nepali Phonetic."""
 import argparse
+from pathlib import Path
+import subprocess
 import sys
 
 import gi
@@ -86,6 +88,11 @@ class Engine(IBus.Engine):
         items = IBus.PropList()
         items.append(self.mode_property())
         items.append(IBus.Property.new(
+            "typing-guide", IBus.PropType.NORMAL, text("Typing guide and shortcuts"), None,
+            text("Open the Kalimati guide and personal shortcuts"),
+            True, True, IBus.PropState.UNCHECKED, None,
+        ))
+        items.append(IBus.Property.new(
             "clear-learning", IBus.PropType.NORMAL, text("Clear learned choices"), None,
             text("Remove local candidate preferences"),
             True, True, IBus.PropState.UNCHECKED, None,
@@ -95,6 +102,8 @@ class Engine(IBus.Engine):
     def do_property_activate(self, name, state):
         if name == "mode" and not self.literal:
             self.send(Key.TOGGLE)
+        elif name == "typing-guide":
+            subprocess.Popen([sys.executable, str(Path(__file__).with_name("preview.py")), "--guide"])
         elif name == "clear-learning":
             if self.core.clear_learning():
                 self.do_reset()
@@ -192,7 +201,7 @@ def main():
     if args.ibus:
         registered = bus.request_name(SERVICE, 0) == 1
     else:
-        component = IBus.Component.new(SERVICE, TITLE, "0.1.3", "", "", "", "", "")
+        component = IBus.Component.new(SERVICE, TITLE, "0.1.4", "", "", "", "", "")
         component.add_engine(IBus.EngineDesc.new(
             NAME, TITLE, "Type Roman Nepali with word suggestions", "ne", "", "", "", "us",
         ))

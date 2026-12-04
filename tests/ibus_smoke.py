@@ -35,9 +35,27 @@ def check_gtk_editor():
     from gi.repository import Gdk, Gtk
 
     sys.path.insert(0, str(ROOT / "linux"))
+    from core import Core, default_library
+    from guide import Guide, ShortcutSettings
     from preview import editor
 
     assert Gtk.init_check()[0], "The GTK test needs a display"
+    core = Core(default_library(), None)
+    guide = Guide(core)
+    settings = ShortcutSettings(core, guide)
+    guide.search.set_text("ख")
+    guide.filter.refilter()
+    assert len(guide.filter) > 0
+    assert any(row[0] == "kha" and row[1] == "ख" for row in guide.filter)
+    guide.try_field.set_text("ka")
+    assert "क्" in guide.result.get_text()
+    settings.roman.set_text("k;")
+    settings.nepali.set_text("क्")
+    settings.save()
+    guide.try_field.set_text("k;")
+    assert guide.result.get_text() == "क्"
+    guide.composer.close()
+    core.close()
     window = Gtk.Window(title="Nepali Phonetic integration test")
     widget = editor()
     widget.set_property("im-module", "ibus")
@@ -54,7 +72,7 @@ def check_gtk_editor():
         assert "Kalimati" in font.get_family(), font.to_string()
 
         # Send keypresses through GtkTextView's real IBus input context.
-        for letter in "mero naam ":
+        for letter in "mero naam k;":
             event = Gdk.Event.new(Gdk.EventType.KEY_PRESS)
             event.key.window = widget.get_window(Gtk.TextWindowType.TEXT)
             event.key.send_event = True
@@ -70,10 +88,10 @@ def check_gtk_editor():
             return buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False)
 
         try:
-            wait_for(lambda: committed() == "मेरो नाम ")
+            wait_for(lambda: committed() == "मेरो नाम क्")
         except AssertionError as error:
             raise AssertionError(f"GTK buffer contained {committed()!r}") from error
-        print("GTK text view received मेरो नाम with exactly one separator and Kalimati configured.")
+        print("GTK guide can search Nepali output and save k; → क्. The editor received मेरो नाम क्.")
     finally:
         window.destroy()
 
@@ -166,7 +184,7 @@ def main():
         raise SystemExit("Run with dbus-run-session -- /usr/bin/python3 tests/ibus_smoke.py")
     with tempfile.TemporaryDirectory() as directory:
         env = dict(os.environ, IBUS_ADDRESS=f"unix:path={directory}/ibus",
-                   IBUS_ADDRESS_FILE=f"{directory}/address", XDG_CACHE_HOME=directory,
+                   IBUS_ADDRESS_FILE=f"{directory}/address", XDG_CACHE_HOME=directory, XDG_CONFIG_HOME=directory,
                    NEPALI_INPUT_LEARNING="0", GIO_USE_VFS="local")
         if stage:
             # Use the staged component and adapt its prefix to the disposable installation.

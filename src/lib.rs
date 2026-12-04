@@ -1,10 +1,14 @@
+mod aliases;
 mod ffi;
 mod learning;
 mod transliterate;
 
+pub use aliases::valid_alias;
 pub use learning::Learning;
+use std::collections::HashMap;
+use std::path::PathBuf;
 pub use transliterate::candidates;
-use transliterate::MAX_ROMAN;
+use transliterate::{CANDIDATES, MAX_ROMAN};
 
 #[derive(Clone, Copy)]
 pub enum Key {
@@ -40,6 +44,8 @@ pub struct Composer {
     selected: usize,
     nepali: bool,
     learning: Learning,
+    alias_path: Option<PathBuf>,
+    aliases: HashMap<String, String>,
 }
 
 impl Composer {
@@ -50,7 +56,14 @@ impl Composer {
             selected: 0,
             nepali: true,
             learning,
+            alias_path: None,
+            aliases: HashMap::new(),
         }
+    }
+
+    pub fn with_alias_file(mut self, path: PathBuf) -> Self {
+        self.alias_path = Some(path);
+        self
     }
 
     pub fn roman(&self) -> &str {
@@ -75,6 +88,14 @@ impl Composer {
     fn refresh(&mut self) {
         self.candidates = candidates(&self.roman);
         self.learning.rank(&self.roman, &mut self.candidates);
+        if let Some(alias) = self.aliases.get(&self.roman) {
+            self.candidates.retain(|word| word != alias);
+            if self.candidates.len() == CANDIDATES {
+                // Preserve the final Roman candidate, also used by Escape.
+                self.candidates.remove(CANDIDATES - 2);
+            }
+            self.candidates.insert(0, alias.clone());
+        }
         self.selected = 0;
     }
 
@@ -130,8 +151,26 @@ impl Composer {
             };
         }
 
+        if matches!(key, Key::Character(';')) && !self.roman.is_empty() {
+            let shortcut = format!("{};", self.roman);
+            if let Some(word) = self.aliases.get(&shortcut).cloned() {
+                self.reset();
+                return Outcome {
+                    consumed: true,
+                    commit: word,
+                };
+            }
+        }
+
         if let Key::Character(letter) = key {
             if letter.is_ascii_alphabetic() || (letter == '*' && !self.roman.is_empty()) {
+                if self.roman.is_empty() || self.roman.len() == MAX_ROMAN {
+                    self.aliases = self
+                        .alias_path
+                        .as_deref()
+                        .and_then(|path| aliases::read(path).ok())
+                        .unwrap_or_default();
+                }
                 let result = if self.roman.len() == MAX_ROMAN {
                     self.commit(self.selected, false, "", true)
                 } else {

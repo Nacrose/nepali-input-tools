@@ -82,6 +82,29 @@ fn letter_candidates_include_halant_and_nasal_marks() {
 }
 
 #[test]
+fn aliases_take_effect_on_the_next_word_and_keep_literal_punctuation() {
+    let directory = std::env::temp_dir().join(format!("nepali-alias-test-{}", std::process::id()));
+    std::fs::create_dir_all(&directory).unwrap();
+    let path = directory.join("aliases.tsv");
+    let mut composer = Composer::new(Learning::default()).with_alias_file(path.clone());
+    std::fs::write(&path, "k;\tक्\nnaam\tनामदेव\n").unwrap();
+    type_word(&mut composer, "k");
+    assert_eq!(composer.process(Key::Character(';')).commit, "क्");
+    type_word(&mut composer, "naam");
+    assert_eq!(&composer.candidates()[..2], ["नामदेव", "नाम"]);
+    assert_eq!(composer.process(Key::KeepRoman).commit, "naam");
+
+    std::fs::write(&path, "").unwrap();
+    type_word(&mut composer, "k");
+    assert_eq!(composer.process(Key::Character(';')).commit, "क;");
+    type_word(&mut composer, "naam");
+    assert_eq!(composer.process(Key::Accept).commit, "नाम");
+    assert!(!nepali_input::valid_alias("ab;c", "अब"));
+    assert!(!nepali_input::valid_alias("ka;", "।"));
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
+#[test]
 fn alternate_commit_keep_roman_and_focus_reset() {
     let mut composer = Composer::new(Learning::default());
     type_word(&mut composer, "din");

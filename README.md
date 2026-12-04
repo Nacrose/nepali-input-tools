@@ -33,7 +33,7 @@ sh linux/build-deb.sh
 Install the generated package using its path. For example, on amd64:
 
 ```sh
-sudo apt install ./target/nepali-phonetic_0.1.3_amd64.deb
+sudo apt install ./target/nepali-phonetic_0.1.4_amd64.deb
 ```
 
 Sign out and back in, then open GNOME **Settings → Keyboard → Input Sources**, add **Nepali Phonetic** under Nepali, and switch to it. Other IBus desktops can add it through `ibus-setup`. Open the installed preview with `/usr/lib/nepali-input/preview.py`.
@@ -114,3 +114,13 @@ To opt out, remove the dedicated files `/etc/apt/sources.list.d/nepali-input-too
 In the repository's Pages settings, select **GitHub Actions**. Set the repository secret `NEPALI_APT_SIGNING_KEY` to an ASCII-armored export of the project's dedicated unattended OpenPGP signing key. Keep a protected backup. Set `NEPALI_APT_SIGNING_FINGERPRINT` as a repository Actions variable to the key's full primary fingerprint. Publish that fingerprint through a separate trusted channel for users to verify at setup. Push version tags from the maintained branch in increasing order. The `github-pages` environment must allow deployment from the maintained branch for manual publishing and from `v*` tags for publishing on release.
 
 [GitHub Pages workflow setup](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) · [Ubuntu unattended upgrades](https://documentation.ubuntu.com/security/security-updates/)
+
+## Typing guide and personal shortcuts
+
+Open **Nepali Phonetic** from your app launcher or choose **Typing guide and shortcuts** from the IBus menu. On a source checkout, run `/usr/bin/python3 linux/preview.py --guide` after building the library.
+
+Search the guide by Roman keys or Nepali output. Select an example or type a combination into the live field to see its current candidates in Kalimati.
+
+In **Shortcuts**, enter a Roman shortcut and paste or type its Nepali output. A letters-only shortcut such as `aakash` → **आकाश** puts that spelling first. A shortcut ending in a semicolon, such as `k;` → **क्**, inserts the output immediately without a space. When no matching shortcut exists, the semicolon acts as punctuation. Shortcuts are case-sensitive and apply to exact spellings. The keyboard reloads them at the start of each word.
+
+To edit an existing mapping, select it in the list and save a replacement. **Remove shortcut** deletes the selected mapping. **Reset shortcuts** clears the list after confirmation. Shortcuts are stored offline in `${XDG_CONFIG_HOME:-~/.config}/nepali-input/aliases.tsv`.

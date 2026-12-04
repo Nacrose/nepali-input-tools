@@ -5,6 +5,11 @@ import os
 from pathlib import Path
 
 
+def aliases_path():
+    directory = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    return directory / "nepali-input/aliases.tsv"
+
+
 class Key(IntEnum):
     CHARACTER = 0
     BACKSPACE = 1
@@ -18,7 +23,7 @@ class Key(IntEnum):
 
 
 class Core:
-    def __init__(self, library, learning_path):
+    def __init__(self, library, learning_path, alias_file=None):
         self.api = c.CDLL(str(library))
         ptr = c.c_void_p
 
@@ -31,7 +36,8 @@ class Core:
         bind("learning_new", ptr, c.c_char_p)
         bind("learning_free", None, ptr)
         bind("learning_clear", c.c_bool, ptr)
-        bind("new", ptr, ptr)
+        bind("new", ptr, ptr, c.c_char_p)
+        bind("valid_alias", c.c_bool, c.c_char_p, c.c_char_p)
         bind("free", None, ptr)
         bind("key", c.c_bool, ptr, c.c_uint32, c.c_uint32)
         bind("choose", c.c_bool, ptr, c.c_size_t)
@@ -39,6 +45,7 @@ class Core:
             bind(name, c.c_char_p, ptr)
         bind("selected", c.c_size_t, ptr)
         bind("nepali", c.c_bool, ptr)
+        self.alias_file = alias_file if alias_file is not None else aliases_path()
         self.learning = self.api.ni_learning_new(os.fsencode(learning_path) if learning_path else None)
 
     def close(self):
@@ -47,16 +54,21 @@ class Core:
             self.learning = None
 
     def composer(self):
-        return Composer(self.api, self.learning)
+        return Composer(self.api, self.learning, self.alias_file)
+
+    def valid_alias(self, roman, nepali):
+        if "\0" in roman or "\0" in nepali:
+            return False
+        return self.api.ni_valid_alias(roman.encode(), nepali.encode())
 
     def clear_learning(self):
         return self.api.ni_learning_clear(self.learning)
 
 
 class Composer:
-    def __init__(self, api, learning):
+    def __init__(self, api, learning, alias_file):
         self.api = api
-        self.state = api.ni_new(learning)
+        self.state = api.ni_new(learning, os.fsencode(alias_file))
 
     def close(self):
         if self.state is not None:
