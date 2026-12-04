@@ -237,10 +237,10 @@ private:
             || !fetched) return false;
         ComPtr<ITfRange> range;
         range.Attach(selection.range);
-        ComPtr<ITfProperty> property;
+        ComPtr<ITfReadOnlyProperty> property;
         VARIANT value{};
         bool literal = false;
-        if (SUCCEEDED(context->GetProperty(GUID_PROP_INPUTSCOPE, &property)) &&
+        if (SUCCEEDED(context->GetAppProperty(GUID_PROP_INPUTSCOPE, &property)) &&
             SUCCEEDED(property->GetValue(cookie, range.Get(), &value)) && value.vt == VT_UNKNOWN) {
             ComPtr<ITfInputScope> scope;
             InputScope* scopes = nullptr;
@@ -249,7 +249,7 @@ private:
                 SUCCEEDED(scope->GetInputScopes(&scopes, &count))) {
                 for (UINT index = 0; index < count; ++index) {
                     switch (scopes[index]) {
-                        case IS_PASSWORD: case IS_PRIVATE: case IS_NUMERIC_PIN:
+                        case IS_PASSWORD: case IS_PRIVATE: case IS_NUMERIC_PIN: case IS_NUMERIC_PASSWORD:
                         case IS_URL: case IS_EMAIL_SMTPEMAILADDRESS: case IS_DIGITS: case IS_NUMBER:
                             literal = true;
                             break;
@@ -496,7 +496,7 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID) {
     return TRUE;
 }
 
-extern "C" __declspec(dllexport) HRESULT STDAPICALLTYPE DllGetClassObject(
+STDAPI DllGetClassObject(
     REFCLSID clsid, REFIID iid, void** output) {
     if (!output) return E_POINTER;
     *output = nullptr;
@@ -508,11 +508,11 @@ extern "C" __declspec(dllexport) HRESULT STDAPICALLTYPE DllGetClassObject(
     return hr;
 }
 
-extern "C" __declspec(dllexport) HRESULT STDAPICALLTYPE DllCanUnloadNow() {
+STDAPI DllCanUnloadNow() {
     return liveObjects == 0 ? S_OK : S_FALSE;
 }
 
-extern "C" __declspec(dllexport) HRESULT STDAPICALLTYPE DllRegisterServer() {
+STDAPI DllRegisterServer() {
     wchar_t path[32768]{};
     DWORD length = GetModuleFileNameW(module, path, _countof(path));
     if (!length || length >= _countof(path)) return E_FAIL;
@@ -525,7 +525,7 @@ extern "C" __declspec(dllexport) HRESULT STDAPICALLTYPE DllRegisterServer() {
     return hr;
 }
 
-extern "C" __declspec(dllexport) HRESULT STDAPICALLTYPE DllUnregisterServer() {
+STDAPI DllUnregisterServer() {
     HRESULT apartment = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     if (FAILED(apartment) && apartment != RPC_E_CHANGED_MODE) return apartment;
     HRESULT hr = RemoveTip();
