@@ -6,9 +6,9 @@ import gi
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-from gi.repository import Gtk
+from gi.repository import GLib, Gtk
 
-from core import Core, default_library
+from core import Core, default_icon, default_library
 from guide import Guide, ShortcutSettings
 from preeti_tab import PreetiTab
 
@@ -35,7 +35,11 @@ def main():
     except OSError as error:
         parser.exit(1, f"Nepali Phonetic: {error}. Build with cargo build --release --offline.\n")
 
+    GLib.set_prgname("nepali-phonetic")
     window = Gtk.Window(title="Nepali Phonetic")
+    icon = default_icon(128)
+    if icon.is_file():
+        window.set_icon_from_file(str(icon))
     window.set_default_size(690, 540)
     layout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
     layout.set_border_width(12)

@@ -22,3 +22,7 @@ install -Dm755 linux/preview.py "$stage/usr/lib/nepali-input/preview.py"
 install -Dm755 linux/enable-updates.sh "$stage/usr/lib/nepali-input/enable-updates.sh"
 install -Dm644 linux/nepali-phonetic.xml "$stage/usr/share/ibus/component/nepali-phonetic.xml"
 install -Dm644 linux/nepali-phonetic.desktop "$stage/usr/share/applications/nepali-phonetic.desktop"
+for size in 48 128 256 512; do
+    install -Dm644 "assets/icons/nepali-phonetic-${size}.png" \
+        "$stage/usr/share/icons/hicolor/${size}x${size}/apps/nepali-phonetic.png"
+done

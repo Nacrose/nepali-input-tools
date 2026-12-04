@@ -10,7 +10,7 @@ import gi
 gi.require_version("IBus", "1.0")
 from gi.repository import GLib, IBus
 
-from core import Core, Key, default_learning_path, default_library
+from core import Core, Key, default_icon, default_learning_path, default_library
 
 NAME = "nepali-phonetic"
 SERVICE = "org.freedesktop.IBus.NepaliPhonetic"
@@ -201,9 +201,9 @@ def main():
     if args.ibus:
         registered = bus.request_name(SERVICE, 0) == 1
     else:
-        component = IBus.Component.new(SERVICE, TITLE, "0.1.6", "", "", "", "", "")
+        component = IBus.Component.new(SERVICE, TITLE, "0.1.7", "", "", "", "", "")
         component.add_engine(IBus.EngineDesc.new(
-            NAME, TITLE, "Type Roman Nepali with word suggestions", "ne", "", "", "", "us",
+            NAME, TITLE, "Type Roman Nepali with word suggestions", "ne", "", "", str(default_icon()), "us",
         ))
         registered = bus.register_component(component)
 

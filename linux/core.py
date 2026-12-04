@@ -129,3 +129,11 @@ def default_library():
     )
     installed = local / filename
     return installed if installed.exists() else local.parent / "target/release" / filename
+
+
+def default_icon(size=48):
+    local = Path(__file__).resolve().parent
+    source = local.parent / "assets/icons" / f"nepali-phonetic-{size}.png"
+    if source.is_file():
+        return source
+    return local.parent.parent / "share/icons/hicolor" / f"{size}x{size}/apps/nepali-phonetic.png"

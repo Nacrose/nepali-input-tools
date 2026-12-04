@@ -2,10 +2,10 @@ name: Build native input methods
 
 on:
   pull_request:
-    paths: ['native/**', 'src/**', 'Cargo.*', '.github/workflows/native-ime.yml']
+    paths: ['native/**', 'assets/icons/**', 'src/**', 'Cargo.*', '.github/workflows/native-ime.yml']
   push:
     branches: [main, 'codex/native-ime']
-    paths: ['native/**', 'src/**', 'Cargo.*', '.github/workflows/native-ime.yml']
+    paths: ['native/**', 'assets/icons/**', 'src/**', 'Cargo.*', '.github/workflows/native-ime.yml']
   workflow_dispatch:
 
 permissions:

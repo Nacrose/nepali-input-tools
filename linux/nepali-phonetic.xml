@@ -3,7 +3,7 @@
   <name>org.freedesktop.IBus.NepaliPhonetic</name>
   <description>Nepali phonetic Unicode input</description>
   <exec>/usr/bin/python3 /usr/lib/nepali-input/ibus_engine.py --ibus</exec>
-  <version>0.1.6</version>
+  <version>0.1.7</version>
   <textdomain>nepali-input</textdomain>
   <engines>
     <engine>
@@ -12,6 +12,7 @@
       <description>Type Roman Nepali with word suggestions</description>
       <language>ne</language>
       <layout>us</layout>
+      <icon>/usr/share/icons/hicolor/48x48/apps/nepali-phonetic.png</icon>
       <symbol>ने</symbol>
     </engine>
   </engines>
