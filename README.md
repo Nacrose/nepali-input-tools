@@ -33,7 +33,7 @@ sh linux/build-deb.sh
 Install the generated package using its path. For example, on amd64:
 
 ```sh
-sudo apt install ./target/nepali-phonetic_0.1.5_amd64.deb
+sudo apt install ./target/nepali-phonetic_0.1.6_amd64.deb
 ```
 
 Sign out and back in, then open GNOME **Settings → Keyboard → Input Sources**, add **Nepali Phonetic** under Nepali, and switch to it. Other IBus desktops can add it through `ibus-setup`. Open the installed preview with `/usr/lib/nepali-input/preview.py`.
@@ -124,3 +124,13 @@ Search the guide by Roman keys or paste a Nepali letter, conjunct, or word to lo
 In **Shortcuts**, enter a Roman shortcut and paste or type its Nepali output. A letters-only shortcut such as `aakash` → **आकाश** puts that spelling first. A shortcut ending in a semicolon, such as `k;` → **क्**, inserts the output immediately without a space. When no matching shortcut exists, the semicolon acts as punctuation. Shortcuts are case-sensitive and apply to exact spellings. The keyboard reloads them at the start of each word.
 
 To edit an existing mapping, select it in the list and save a replacement. **Remove shortcut** deletes the selected mapping. **Reset shortcuts** clears the list after confirmation. Shortcuts are stored offline in `${XDG_CONFIG_HOME:-~/.config}/nepali-input/aliases.tsv`.
+
+## Paste Preeti
+
+Open the **Paste Preeti** tab in the GTK preview. Paste the plain text copied from a Preeti document into **Preeti source**, then choose **Convert Preeti**. The output is Unicode Devanagari rendered in Kalimati. Click a letter, click a conjunct, or select a word to see its Roman key sequence where the typing engine can verify one. **Copy Unicode** copies the entire converted text.
+
+For example, the legacy text `df]/Ë` converts to **मोरङ्ग**. Click **ङ्ग** in the output to see `ngga` and its breakdown `ng + ga` → `ङ् + ग`.
+
+Conversion runs offline. Paste only the Preeti portions of mixed-language documents because plain-text paste loses font information and Preeti shares codes with English letters. Existing Unicode Nepali runs are preserved. Use selectable text from the source document.
+
+The forward mapping and reshaping rules are adapted from [legacy-fonts-to-unicode at 38597be](https://github.com/osamamumtaz01/legacy-fonts-to-unicode/blob/38597beabe78f9ac4f36a66073eae3194014521f/src/preeti.ts), based on preeti2unicode. The included `licenses/preeti-converter-MIT.txt` contains the upstream license and attribution.

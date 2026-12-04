@@ -3,7 +3,7 @@
   <name>org.freedesktop.IBus.NepaliPhonetic</name>
   <description>Nepali phonetic Unicode input</description>
   <exec>/usr/bin/python3 /usr/lib/nepali-input/ibus_engine.py --ibus</exec>
-  <version>0.1.5</version>
+  <version>0.1.6</version>
   <textdomain>nepali-input</textdomain>
   <engines>
     <engine>

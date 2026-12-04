@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from unittest.mock import patch
 from xml.etree import ElementTree
 
 import gi
@@ -36,11 +37,13 @@ def check_gtk_guide():
     sys.path.insert(0, str(ROOT / "linux"))
     from core import Core, default_library
     from guide import Guide, ShortcutSettings
+    from preeti_tab import PreetiTab
 
     assert Gtk.init_check()[0], "The GTK test needs a display"
     core = Core(default_library(), None)
     guide = Guide(core)
     settings = ShortcutSettings(core, guide)
+    preeti = PreetiTab(core)
     try:
         guide.search.set_text("ख")
         guide.filter.refilter()
@@ -57,7 +60,22 @@ def check_gtk_guide():
         settings.save()
         guide.try_field.set_text("k;")
         assert guide.result.get_text() == "क्"
+        # Preeti's extended glyph Ë represents the complete ङ्ग conjunct.
+        preeti.source_buffer.set_text("df]/Ë g]kfn")
+        preeti.convert_text()
+        assert preeti.result == "मोरङ्ग नेपाल"
+        output = preeti.output_buffer
+        output.place_cursor(output.get_iter_at_offset(4))
+        assert "ngga → ङ्ग" in preeti.recipe.get_text()
+        output.select_range(output.get_iter_at_offset(0), output.get_iter_at_offset(6))
+        assert "morangga → मोरङ्ग" in preeti.recipe.get_text()
+        with patch.object(Gtk.Clipboard, "get") as clipboard:
+            preeti.copy_text()
+            clipboard.return_value.set_text.assert_called_once_with("मोरङ्ग नेपाल", -1)
+        preeti.source_buffer.set_text("")
+        assert not preeti.copy.get_sensitive()
     finally:
+        preeti.composer.close()
         guide.composer.close()
         core.close()
 
@@ -136,7 +154,7 @@ def check_connection(env, installed=False, gtk=False):
                 assert ctx.process_key_event(IBus.KEY_space, 0, shift_control)
                 press("k;")
                 wait_for(lambda: "".join(committed).endswith("क्" + "कँ" + "क्"))
-                print("GTK guide reverse lookup works; IBus used the shortcut saved in GTK.")
+                print("GTK guide reverse lookup and Preeti inspection passed; IBus used the shortcut saved in GTK.")
         finally:
             if server is not None:
                 server.terminate()

@@ -5,10 +5,12 @@ import argparse
 import gi
 
 gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
 from gi.repository import Gtk
 
 from core import Core, default_library
 from guide import Guide, ShortcutSettings
+from preeti_tab import PreetiTab
 
 
 def editor():
@@ -49,7 +51,13 @@ def main():
     notebook = Gtk.Notebook()
     guide = Guide(core)
     shortcuts = ShortcutSettings(core, guide)
-    for page, title in [(layout, "Typing pad"), (guide.widget, "Typing guide"), (shortcuts.widget, "Shortcuts")]:
+    preeti = PreetiTab(core)
+    for page, title in [
+        (layout, "Typing pad"),
+        (guide.widget, "Typing guide"),
+        (preeti.widget, "Paste Preeti"),
+        (shortcuts.widget, "Shortcuts"),
+    ]:
         notebook.append_page(page, Gtk.Label(label=title))
     window.add(notebook)
     window.connect("destroy", Gtk.main_quit)
@@ -63,6 +71,7 @@ def main():
         Gtk.main()
     finally:
         guide.composer.close()
+        preeti.composer.close()
         core.close()
 
 

@@ -75,6 +75,21 @@ def inspect(composer, spelling):
     return [prefix + word for word in composer.candidates] if composer.candidates else [prefix]
 
 
+def typing_recipe(composer, nepali):
+    parts = composer.reverse_keys(nepali)
+    if not parts:
+        return None
+    spelling = "".join(keys for keys, _ in parts)
+    options = inspect(composer, spelling)
+    if nepali not in options:
+        return None
+    roman_parts = " + ".join(keys for keys, _ in parts)
+    letters = " + ".join(letter for _, letter in parts)
+    candidate = options.index(nepali) + 1
+    action = "Press Space" if candidate == 1 else f"Choose {candidate}"
+    return spelling, f"{spelling} → {nepali}   ·   {action}\n{roman_parts} → {letters}"
+
+
 class Guide:
     def __init__(self, core):
         self.composer = core.composer()
@@ -111,17 +126,12 @@ class Guide:
     def search_changed(self, *_):
         self.filter.refilter()
         query = self.search.get_text().strip()
-        parts = self.composer.reverse_keys(query)
         self.lookup.set_text("")
-        if parts:
-            spelling = "".join(keys for keys, _ in parts)
-            options = inspect(self.composer, spelling)
-            if query in options:
-                roman_parts = " + ".join(keys for keys, _ in parts)
-                letters = " + ".join(letter for _, letter in parts)
-                action = "Press Space" if options.index(query) == 0 else f"Choose {options.index(query) + 1}"
-                self.lookup.set_text(f"{spelling} → {query}   ·   {action}\n{roman_parts} → {letters}")
-                self.try_field.set_text(spelling)
+        recipe = typing_recipe(self.composer, query)
+        if recipe:
+            spelling, description = recipe
+            self.lookup.set_text(description)
+            self.try_field.set_text(spelling)
 
     def select(self, selection):
         model, row = selection.get_selected()

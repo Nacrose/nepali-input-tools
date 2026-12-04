@@ -201,7 +201,7 @@ def main():
     if args.ibus:
         registered = bus.request_name(SERVICE, 0) == 1
     else:
-        component = IBus.Component.new(SERVICE, TITLE, "0.1.5", "", "", "", "", "")
+        component = IBus.Component.new(SERVICE, TITLE, "0.1.6", "", "", "", "", "")
         component.add_engine(IBus.EngineDesc.new(
             NAME, TITLE, "Type Roman Nepali with word suggestions", "ne", "", "", "", "us",
         ))
