@@ -1,6 +1,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <msctf.h>
+#include <initguid.h>
 #include <inputscope.h>
 #include <wrl/client.h>
 

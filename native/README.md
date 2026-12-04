@@ -10,7 +10,7 @@ Build with Rust, Python 3.11+, and the Xcode command-line tools.
 sh native/macos/build.sh
 ```
 
-The build creates a single-architecture `Nepali Phonetic.app` bundle and zip in `target`. Test on Apple Silicon and Intel separately. On a development machine, a locally built input method belongs in `~/Library/Input Methods`. Sign out and back in, open **System Settings → Keyboard → Input Sources**, and add the Nepali source. Remove it from Input Sources and remove the app bundle to uninstall.
+The release target is Apple Silicon. The build creates a `Nepali Phonetic.app` bundle and zip in `target`. On a development machine, a locally built input method belongs in `~/Library/Input Methods`. Sign out and back in, open **System Settings → Keyboard → Input Sources**, and add the Nepali source. Remove it from Input Sources and remove the app bundle to uninstall.
 
 The controller uses InputMethodKit for marked text and a native candidate window, requesting Kalimati at 17 pt when installed. For distribution, set `MACOS_SIGN_IDENTITY` to the project's Developer ID Application identity, notarize the zip with the project's Apple account, and staple the resulting ticket to the app before publishing. The default build uses ad-hoc signing for development.
 

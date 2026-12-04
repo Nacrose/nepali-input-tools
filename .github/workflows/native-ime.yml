@@ -13,12 +13,8 @@ permissions:
 
 jobs:
   macos:
-    name: macOS ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-15, macos-15-intel]
-    runs-on: ${{ matrix.runner }}
+    name: macOS Apple Silicon
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,8 +26,8 @@ jobs:
       - run: sh native/macos/build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: nepali-input-method-${{ matrix.runner }}-test
-          path: target/nepali-phonetic-*-macos-*.zip
+          name: nepali-input-method-macos-arm64-test
+          path: target/nepali-phonetic-*-macos-arm64.zip
           if-no-files-found: error
 
   windows:
