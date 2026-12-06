@@ -1,0 +1,86 @@
+name: Build native release previews
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Existing GitHub release tag
+        required: true
+        type: string
+      source:
+        description: Source tar.gz asset name on that release
+        required: true
+        type: string
+      checksum:
+        description: SHA-256 of the source archive
+        required: true
+        type: string
+      revision:
+        description: Version and package revision for the asset filename
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            platform: macos-arm64
+          - runner: windows-2022
+            platform: windows-x64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch verified release source
+        shell: bash
+        env:
+          RELEASE: ${{ inputs.release }}
+          SOURCE: ${{ inputs.source }}
+          CHECKSUM: ${{ inputs.checksum }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          set -eu
+          [[ "$RELEASE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$SOURCE" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*\.tar\.gz$ ]]
+          [[ "$CHECKSUM" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$REVISION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$ ]]
+          curl -fsSL "https://github.com/${{ github.repository }}/releases/download/$RELEASE/$SOURCE" -o release-source.tar.gz
+          python -c 'import hashlib, os, pathlib; assert hashlib.sha256(pathlib.Path("release-source.tar.gz").read_bytes()).hexdigest() == os.environ["CHECKSUM"]'
+          tar -xzf release-source.tar.gz
+      - name: Test native engine contracts
+        run: cargo test --locked --offline
+      - name: Build Apple Silicon preview
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          REVISION: ${{ inputs.revision }}
+        run: |
+          set -eu
+          test "$(uname -m)" = arm64
+          sh native/macos/build.sh
+          python3 tests/native_engine_smoke.py
+          cp target/nepali-phonetic-*-macos-arm64.zip "nepali-phonetic-$REVISION-macos-arm64-preview.zip"
+      - name: Build Windows x64 preview
+        if: runner.os == 'Windows'
+        shell: cmd
+        env:
+          REVISION: ${{ inputs.revision }}
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          if errorlevel 1 exit /b 1
+          call native\windows\build.cmd
+          if errorlevel 1 exit /b 1
+          python tests\native_engine_smoke.py
+          if errorlevel 1 exit /b 1
+          python -m zipfile -c "nepali-phonetic-%REVISION%-windows-x64-preview.zip" target\native-windows\NepaliPhonetic.dll
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}
+          path: nepali-phonetic-*.zip
+          if-no-files-found: error
